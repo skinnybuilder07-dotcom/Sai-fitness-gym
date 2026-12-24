@@ -1,0 +1,69 @@
+services:
+  - type: web
+    name: sai-fitness-web
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    preDeployCommand: npm run migrate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sai-fitness-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_BASE_URL
+        sync: false
+      - key: GYM_PHONE
+        value: "+91 9296784249"
+      - key: NOTIFY_EMAIL
+        value: "skinnybuilder07@gmail.com"
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: "Sai Fitness"
+      - key: BREVO_SENDER_EMAIL
+        value: "skinnybuilder07@gmail.com"
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: WHATSAPP_API_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+
+  - type: cron
+    name: sai-fitness-reminders
+    runtime: node
+    plan: starter
+    schedule: "0 2 * * *"
+    buildCommand: npm install
+    startCommand: npm run run-reminders
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sai-fitness-db
+          property: connectionString
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: "Sai Fitness"
+      - key: BREVO_SENDER_EMAIL
+        value: "skinnybuilder07@gmail.com"
+      - key: WHATSAPP_API_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+
+databases:
+  - name: sai-fitness-db
+    plan: free
